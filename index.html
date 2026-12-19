@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Khan Motors | Auto Repair Billing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="authView" class="auth-wrap">
+    <form id="loginForm" class="auth-card">
+      <img class="auth-logo" src="khan-motor-logo.png" alt="Khan Motor Auto Repair">
+      <p class="eyebrow">KHAN MOTORS · AUTO REPAIR</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to access the billing system.</p>
+      <label>Email address<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button class="primary full" type="submit">Sign in</button>
+      <p id="loginError" class="error"></p>
+      <p class="tiny muted">Access is provided by your Khan Motors administrator.</p>
+    </form>
+  </div>
+  <div id="appView" class="hidden">
+    <header><img class="header-logo" src="khan-motor-logo.png" alt="Khan Motor Auto Repair">
+      <div>
+        <h1>Khan Motors</h1><small>Auto Repair · Billing System</small>
+      </div>
+      <div class="header-right"><span id="whoami" class="user-chip"></span><button id="logoutBtn" class="light">Log
+          out</button></div>
+    </header>
+    <nav id="adminNav" class="tabs hidden"><button class="tab active" data-tab="billing">Billing</button><button
+        class="tab" data-tab="users">User management</button><button class="tab" data-tab="descriptions">Add
+        Description</button></nav>
+    <main id="billingTab">
+      <section class="content">
+        <div class="heading">
+          <div><small>SALES MANAGEMENT</small>
+            <h2>Create New Invoice</h2>
+            <p>Enter customer, vehicle and repair/parts details.</p>
+          </div><button class="light" id="new">＋ New Bill</button>
+        </div>
+        <section class="panel customer-panel">
+          <div class="customer-grid">
+            <label>Customer / Car Name<input id="customerName" class="field" placeholder="Customer or car name"></label>
+            <label>Car Number<input id="carNumber" class="field" placeholder="e.g. ABC-123"></label>
+            <label>Invoice Date<input id="billDate" class="field" type="date" required></label>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panelhead">
+            <div>
+              <h3>Invoice Items</h3>
+              <p>Add auto parts, labour, quantity and price.</p>
+            </div><span id="count">0 items</span>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Description</th>
+                  <th>Quantity</th>
+                  <th>Price (Rs.)</th>
+                  <th>Total (Rs.)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <button class="add" id="add">＋ Add another item</button>
+          <div class="billing-extra-grid"><label>Advance Amount (Rs.)<input id="advanceAmount" class="field"
+                type="number" min="0" step="0.01" placeholder="0.00"></label><label>Signature Name (optional)<input
+                id="signatureName" class="field" maxlength="80" placeholder="Name for printed signature"></label></div>
+          <div class="grand"><span>Items Subtotal</span><b id="grand">Rs. 0.00</b></div>
+        </section>
+        <div class="actions"><button class="light" id="clear">Clear Items</button><button class="primary" id="save">Save
+            &amp; Preview →</button></div>
+      </section>
+      <aside>
+        <section class="panel">
+          <h3>Recent Bills</h3>
+          <p>Saved on this browser</p><input id="billSearch" class="field search"
+            placeholder="Search bill number, customer or item">
+          <div id="history">No bills saved yet.</div>
+        </section>
+        <section class="tip"><b>Quick tip</b>
+          <p>Descriptions from saved bills automatically appear in the dropdown.</p>
+        </section>
+      </aside>
+    </main>
+    <main id="usersTab" class="hidden">
+      <section class="content">
+        <div class="heading">
+          <div><small>ADMINISTRATION</small>
+            <h2>User Management</h2>
+            <p>Create and control staff access.</p>
+          </div>
+        </div>
+        <section class="panel">
+          <h3>Create user account</h3>
+          <p>Give the user their email and a temporary password.</p>
+          <form id="createUserForm" class="user-form"><label>Full name<input id="newName" required maxlength="80"
+                placeholder="Staff name"></label><label>Email<input id="newEmail" type="email" required
+                placeholder="staff@example.com"></label><label>Temporary password<input id="newPassword" type="password"
+                minlength="6" required placeholder="At least 6 characters"></label><button class="primary"
+              type="submit">＋ Create user</button></form>
+          <p id="userMessage" class="muted"></p>
+        </section>
+        <section class="panel">
+          <h3>Staff accounts</h3>
+          <p>Deactivate access when a staff member should no longer use the system.</p>
+          <div id="userList">Loading users…</div>
+        </section>
+      </section>
+    </main>
+    <main id="descriptionsTab" class="hidden">
+      <section class="content">
+        <div class="heading">
+          <div><small>INVOICE SETTINGS</small>
+            <h2>Add Description</h2>
+            <p>Add parts or repair descriptions to the invoice dropdown.</p>
+          </div>
+        </div>
+        <section class="panel">
+          <h3>New invoice description</h3>
+          <p>Enter a description below. It will be shared with all authorized users.</p>
+          <form id="addDescriptionForm" class="description-form"><label for="newDescription">Description</label><input
+              id="newDescription" class="field" maxlength="160" required
+              placeholder="e.g. Steering Box Repairing"><button id="addDescriptionBtn" class="primary" type="submit">＋
+              Add Description</button></form>
+          <p id="descriptionMessage" class="muted" aria-live="polite"></p>
+        </section>
+        <section class="panel">
+          <h3>Available descriptions</h3>
+          <p>These items appear in the Description dropdown while creating an invoice.</p>
+          <div id="descriptionList"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <datalist id="descriptions"></datalist>
+  <div class="overlay hidden" id="modal">
+    <div class="dialog">
+      <div class="toolbar">
+        <div>
+          <h2>Invoice Preview</h2>
+          <p>Choose your print layout.</p>
+        </div><button id="close" class="close">×</button>
+      </div>
+      <div class="printbar"><label>Paper size<select id="size">
+            <option value="a4">A4 Normal Printer</option>
+            <option value="80">Thermal 80mm</option>
+            <option value="58">Thermal 58mm</option>
+          </select></label><button class="light" id="pdf">Save as PDF</button><button class="primary" id="print">Print
+          Invoice</button></div>
+      <article id="receipt" class="paper a4"></article>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

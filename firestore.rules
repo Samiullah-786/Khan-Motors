@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function activeUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && myProfile().active == true;
+    }
+    function admin() {
+      return activeUser() && myProfile().role == "admin";
+    }
+
+    match /users/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create, update, delete: if admin();
+    }
+  }
+}
+
+
+new wala ye hy
+
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function activeUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && myProfile().active == true;
+    }
+
+    function admin() {
+      return activeUser() && myProfile().role == "admin";
+    }
+
+    match /users/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create, update, delete: if admin();
+    }
+
+    // Shared invoice descriptions
+    match /descriptions/{descriptionId} {
+
+      // Active users can read descriptions
+      allow read: if activeUser();
+
+      // Only active admin can add descriptions
+      allow create: if admin()
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0;
+
+      // Updating and deleting descriptions is disabled
+      allow update, delete: if false;
+    }
+  }
+}

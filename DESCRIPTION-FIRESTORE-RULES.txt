@@ -1,0 +1,26 @@
+Add this match block INSIDE:
+match /databases/{database}/documents {
+
+  match /descriptions/{descriptionId} {
+    // Any signed-in user with an active users/{uid} profile can read descriptions.
+    allow read: if request.auth != null
+      && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+
+    // Only an active admin can add shared descriptions.
+    allow create: if request.auth != null
+      && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      && request.resource.data.text is string
+      && request.resource.data.text.size() > 0;
+
+    allow update, delete: if false;
+  }
+
+}
+
+IMPORTANT:
+- Do not remove your existing users rules or the final deny-all rule.
+- Paste this match block alongside your other collection match blocks, before the closing brace of match /databases/{database}/documents.
+- Publish the rules after saving.
