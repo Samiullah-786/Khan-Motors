@@ -17,7 +17,6 @@ const DEFAULT_DESCRIPTIONS = [
   "Shock Glassy Boot Suzuki Pickup SGB902",
   "Shock Mounting Suzuki Pickup SCG-5541",
   "Strut Repairing Suzuki Pickup SGC-586",
-
   "Crankshaft Grinding",
   "Main Line Setting",
   "Rod Checking",
@@ -55,7 +54,6 @@ const DEFAULT_DESCRIPTIONS = [
   "Wiper Motor Suzuki Pick Up WM615",
   "Wiper Motor Grip Suzuki Pick Up WMG802",
   "Wiper Rod Suzuki Pick Up WR319",
-
   "Piston Engine JPY Shineray A7 PE101",
   "Piston Rings TP Shineray A7 PR204",
   "Main Begins Set Japanese Shineray A7 MBS305",
@@ -109,7 +107,6 @@ const DEFAULT_DESCRIPTIONS = [
   "Boot Set / Ball Joint Boot (Shineray Boot Set) Shineray A7 BS120",
   "Bolts Shineray A7 JB121",
   "Rear Leaf Spring Bush (Kamani Bush) Shineray A7 KMB122",
-
   "Piston Japanese Suzuki Pickup PE101",
   "Piston Rings NPR Suzuki Pickup PR204",
   "Piston Rings TP Suzuki Pickup PR204",
@@ -409,7 +406,7 @@ function preview(r) {
           <img src="icons/honda.png" alt="Honda" title="Honda">
           <img src="icons/Hyundai.png" alt="Hyundai" title="Hyundai">
           <img src="icons/kia.png" alt="Kia" title="Kia">
-          <img src="icons/lexus.png" alt="Lexus" title="Lexus">
+          <img src="icons/Lexus.png" alt="Lexus" title="Lexus">
           <img src="icons/mazda.png" alt="Mazda" title="Mazda">
           <img src="icons/Mercedes.png" alt="Mercedes" title="Mercedes">
           <img src="icons/Suzuki.png" alt="Suzuki" title="Suzuki">
