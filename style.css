@@ -1654,7 +1654,6 @@ button,
   }
 }
 
-
 /* =====================================================
    KHAN MOTORS — PREMIUM GLASS LOGIN DESIGN
    Only affects the login screen.
@@ -1710,15 +1709,12 @@ button,
   width: min(440px, 100%);
   padding: 38px 36px 30px;
   overflow: hidden;
-
   background: rgba(255, 255, 255, .93);
   border: 1px solid rgba(255, 255, 255, .7);
   border-radius: 25px;
-
   box-shadow:
     0 30px 80px rgba(0, 0, 0, .35),
     0 8px 25px rgba(0, 0, 0, .12);
-
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
 }
@@ -1735,7 +1731,7 @@ button,
 }
 
 /* Main Khan Motors logo */
-#authView .auth-logo {
+/* #authView .auth-logo {
   width: 125px;
   height: 125px;
   object-fit: contain;
@@ -1745,7 +1741,7 @@ button,
   background: #fff;
   border: 1px solid #e8edf5;
   box-shadow: 0 8px 22px rgba(30, 65, 120, .12);
-}
+} */
 
 /* Brand eyebrow */
 #authView .eyebrow {
@@ -1767,7 +1763,7 @@ button,
 }
 
 /* Subtitle */
-#authView .auth-card > .muted:not(.tiny) {
+#authView .auth-card>.muted:not(.tiny) {
   text-align: center;
   color: #718096;
   font-size: 13px;
@@ -1869,6 +1865,7 @@ button,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   #authView .auth-card input,
   #authView .auth-card button.primary {
     transition: none;
