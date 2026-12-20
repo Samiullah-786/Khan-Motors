@@ -1,0 +1,24 @@
+KHAN MOTORS — FIRESTORE RULES CHANGE
+
+Your current descriptions rule contains:
+  allow update, delete: if false;
+
+Replace ONLY that line with these two rules:
+
+  allow update: if request.auth != null
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0;
+
+  allow delete: if request.auth != null
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+
+Do not replace your complete Firestore rules file. Keep the existing read and create rules,
+all users rules, and final deny-all rule unchanged. After this one-line replacement,
+click Publish in Firebase Console > Firestore Database > Rules.
+
+Only active admin accounts can edit or delete shared descriptions.
