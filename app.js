@@ -49,12 +49,12 @@ function refresh() {
   $("descriptions").innerHTML = sorted.map(x => `<option value="${esc(x)}">`).join("");
   if ($("descriptionList")) $("descriptionList").innerHTML = sorted.length
     ? sorted.map((d) => {
-        const shared = sharedDescriptions.find(item => item.text.toLowerCase() === d.toLowerCase());
-        const controls = shared
-          ? `<button type="button" class="description-edit" data-edit-description="${esc(shared.id)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-description="${esc(shared.id)}">Delete</button>`
-          : `<button type="button" class="description-edit" data-edit-local-description="${esc(d)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-local-description="${esc(d)}">Delete</button>`;
-        return `<div class="staff-row description-row"><div class="description-copy"><b>${esc(d)}</b><small>Available in invoice description dropdown</small></div><div class="description-actions">${controls}</div></div>`;
-      }).join("")
+      const shared = sharedDescriptions.find(item => item.text.toLowerCase() === d.toLowerCase());
+      const controls = shared
+        ? `<button type="button" class="description-edit" data-edit-description="${esc(shared.id)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-description="${esc(shared.id)}">Delete</button>`
+        : `<button type="button" class="description-edit" data-edit-local-description="${esc(d)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-local-description="${esc(d)}">Delete</button>`;
+      return `<div class="staff-row description-row"><div class="description-copy"><b>${esc(d)}</b><small>Available in invoice description dropdown</small></div><div class="description-actions">${controls}</div></div>`;
+    }).join("")
     : "No descriptions added yet.";
   renderHistory($("billSearch").value || "");
 }
