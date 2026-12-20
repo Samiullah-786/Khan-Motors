@@ -367,9 +367,86 @@ async function addDescription(event) {
 }
 function renderHistory(query = "") {
   const q = query.trim().toLowerCase();
-  const bills = state.receipts.filter(r => !q || r.receiptNo.toLowerCase().includes(q) || (r.customerName || "").toLowerCase().includes(q) || (r.carNumber || "").toLowerCase().includes(q) || r.items.some(i => i.description.toLowerCase().includes(q)));
-  $("history").innerHTML = bills.length ? bills.slice(0, 30).map(r => `<div class="historyItem" data-bill="${esc(r.receiptNo)}"><span><b>${esc(r.receiptNo)}</b><small>${new Date(r.createdAt).toLocaleString()}</small></span><b>${money(r.grandTotal)}</b></div>`).join("") : "No matching bills.";
+
+  const bills = state.receipts.filter(r =>
+    !q ||
+    r.receiptNo.toLowerCase().includes(q) ||
+    (r.customerName || "").toLowerCase().includes(q) ||
+    (r.carNumber || "").toLowerCase().includes(q) ||
+    r.items.some(i => i.description.toLowerCase().includes(q))
+  );
+
+  $("history").innerHTML = bills.length
+    ? bills.slice(0, 30).map(r => `
+      <div class="historyItem" data-bill="${esc(r.receiptNo)}">
+        <span>
+          <b>${esc(r.receiptNo)}</b>
+          <small>${new Date(r.createdAt).toLocaleString()}</small>
+        </span>
+        <span class="history-actions">
+          <b>${money(r.grandTotal)}</b>
+          <button
+            type="button"
+            class="history-delete"
+            data-delete-bill="${esc(r.receiptNo)}"
+            title="Delete this bill">
+            Delete
+          </button>
+        </span>
+      </div>
+    `).join("")
+    : "No matching bills.";
 }
+
+function deleteReceipt(receiptNo) {
+  const index = state.receipts.findIndex(r => r.receiptNo === receiptNo);
+
+  if (index === -1) return;
+
+  if (!confirm(`Are you sure you want to delete ${receiptNo}?`)) return;
+
+  state.receipts.splice(index, 1);
+
+  const deletedNumber = Number(String(receiptNo).replace(/^BILL-/i, ""));
+  const nextNumber = Number(localStorage.getItem("khanMotorsBillCounter") || 1);
+
+  const numberStillExists = state.receipts.some(
+    r => r.receiptNo === receiptNo
+  );
+
+  // All bills deleted: reset numbering to BILL-00001.
+  if (state.receipts.length === 0) {
+    localStorage.setItem("khanMotorsBillCounter", "1");
+    toast("All bills deleted. Numbering reset to BILL-00001.");
+
+  // Latest bill deleted: make its number available again.
+  } else if (
+    Number.isInteger(deletedNumber) &&
+    deletedNumber > 0 &&
+    deletedNumber === nextNumber - 1 &&
+    !numberStillExists
+  ) {
+    localStorage.setItem(
+      "khanMotorsBillCounter",
+      String(deletedNumber)
+    );
+
+    toast(`${receiptNo} deleted. Number available for next bill.`);
+
+  // Older or middle bill deleted: counter stays unchanged.
+  } else {
+    toast(`${receiptNo} deleted. Bill numbering unchanged.`);
+  }
+
+  if (activeReceipt && activeReceipt.receiptNo === receiptNo) {
+    activeReceipt = null;
+    $("modal").classList.add("hidden");
+  }
+
+  saveLocal();
+  refresh();
+}
+
 function localDateValue() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }
 function formatBillDate(value) { if (!value) return ""; const [y, m, d] = value.split("-"); return `${d}/${m}/${y}` }
 function createReceipt() {
@@ -386,49 +463,217 @@ function createReceipt() {
   items.forEach(i => { if (!state.descriptions.some(d => d.toLowerCase() === i.description.toLowerCase())) state.descriptions.push(i.description) });
   state.receipts.unshift(receipt); saveLocal(); return receipt;
 }
+
 function preview(r) {
-  activeReceipt = r; $("receipt").className = "paper a4"; $("size").value = "a4";
-  const brands = ["BMW", "Mercedes-Benz", "Volkswagen", "Lexus", "Hyundai", "KIA", "Toyota", "Suzuki", "Changan"];
+  activeReceipt = r;
+  $("receipt").className = "paper a4";
+  $("size").value = "a4";
+
+  // Left side: 6 logos
+  const leftBrands = [
+    ["BMW", "BMW.png"],
+    ["Changan", "Changan.png"],
+    ["Forland", "Forland.png"],
+    ["Honda", "honda.png"],
+    ["Hyundai", "Hyundai.png"],
+    ["Kia", "kia.png"]
+  ];
+
+  // Right side: remaining 5 logos
+  const rightBrands = [
+    ["Lexus", "Lexus.png"],
+    ["Mazda", "mazda.png"],
+    ["Mercedes", "Mercedes.png"],
+    ["Suzuki", "Suzuki.png"],
+    ["Toyota", "Toyota.png"]
+  ];
+
+  const brandHTML = brands => brands.map(([name, file]) =>
+    `<img src="icons/${file}" alt="${name}" title="${name}">`
+  ).join("");
+
+  const subtotal = r.subtotal ?? r.items.reduce((a, x) => a + Number(x.total || 0), 0);
+
   $("receipt").innerHTML = `
     <section class="invoice-header-container">
+
       <div class="invoice-header-row">
-        <section class="contact-box"><h3>Contact Information</h3>
+
+        <!-- Contact Information -->
+        <section class="contact-box">
+          <h3>Contact Information</h3>
+
           <p>
-          <b>Naeemullah Khan</b><br><span class="contact-actions"><a href="tel:+923464660040" aria-label="Call Naeem"><img src="icons/phone-call.png" alt="">0346-4660040</a><a href="https://wa.me/923464660040" target="_blank" rel="noopener" aria-label="WhatsApp Naeem"><img src="icons/whatsapp.png" alt="">WhatsApp</a></span></p>
-          <p><b>Bilal Khan</b><br><span class="contact-actions"><a href="tel:+923441009809" aria-label="Call Bilal"><img src="icons/phone-call.png" alt="">0344-1009809</a><a href="https://wa.me/923441009809" target="_blank" rel="noopener" aria-label="WhatsApp Bilal"><img src="icons/whatsapp.png" alt="">WhatsApp</a></span></p>
-          <p class="email-line"><a href="mailto:bialkhan18.zkk@gmail.com"><img src="icons/email.png" alt="">bialkhan18.zkk@gmail.com</a></p>
+            <b>Naeemullah Khan</b><br>
+            <span class="contact-actions">
+              <a href="tel:+923464660040">
+                <img src="icons/phone-call.png" alt="">0346-4660040
+              </a>
+              <a href="https://wa.me/923464660040" target="_blank" rel="noopener">
+                <img src="icons/whatsapp.png" alt="">WhatsApp
+              </a>
+            </span>
+          </p>
+
+          <p>
+            <b>Bilal Khan</b><br>
+            <span class="contact-actions">
+              <a href="tel:+923441009809">
+                <img src="icons/phone-call.png" alt="">0344-1009809
+              </a>
+              <a href="https://wa.me/923441009809" target="_blank" rel="noopener">
+                <img src="icons/whatsapp.png" alt="">WhatsApp
+              </a>
+            </span>
+          </p>
+
+          <p class="email-line">
+            <a href="mailto:bialkhan18.zkk@gmail.com">
+              <img src="icons/email.png" alt="">bialkhan18.zkk@gmail.com
+            </a>
+          </p>
         </section>
-        <div class="main-logo-wrap"><img class="car-monogram" src="icons/khan-car-monogram.png" alt="Khan Motors car monogram"><h2>KHAN MOTORS</h2><strong>AUTO REPAIRING WORKSHOP</strong></div>
-        <section class="qr-box"><img src="location-qr.png" alt="Scan for Khan Motors location"><b>Scan for Location</b><small>Khan Motors</small></section>
-      </div>
-      <div class="brand-row">
-        <div class="brand-icon-grid">
-          <img src="icons/BMW.png" alt="BMW" title="BMW">
-          <img src="icons/Changan.png" alt="Changan" title="Changan">
-          <img src="icons/Forland.png" alt="Forland" title="Forland">
-          <img src="icons/honda.png" alt="Honda" title="Honda">
-          <img src="icons/Hyundai.png" alt="Hyundai" title="Hyundai">
-          <img src="icons/kia.png" alt="Kia" title="Kia">
-          <img src="icons/lexus.png" alt="Lexus" title="Lexus">
-          <img src="icons/mazda.png" alt="Mazda" title="Mazda">
-          <img src="icons/Mercedes.png" alt="Mercedes" title="Mercedes">
-          <img src="icons/Suzuki.png" alt="Suzuki" title="Suzuki">
-          <img src="icons/Toyota.png" alt="Toyota" title="Toyota">
+
+        <!-- Left 6 Car Logos -->
+        <div class="brand-side brand-left">
+          ${brandHTML(leftBrands)}
         </div>
+
+        <!-- Center Khan Motors -->
+        <div class="main-logo-wrap">
+          <img class="car-monogram"
+               src="icons/khan-car-monogram.png"
+               alt="Khan Motors">
+
+          <h2>KHAN MOTORS</h2>
+          <strong>AUTO REPAIRING WORKSHOP</strong>
+        </div>
+
+        <!-- Right 5 Car Logos -->
+        <div class="brand-side brand-right">
+          ${brandHTML(rightBrands)}
+        </div>
+
+        <!-- QR Scanner -->
+        <section class="qr-box">
+          <img src="location-qr.png" alt="Scan for Khan Motors location">
+          <b>Scan for Location</b>
+          <small>Khan Motors</small>
+        </section>
+
       </div>
     </section>
+
+    <!-- Invoice Heading -->
     <div class="invoice-heading-row">
-      <div class="invoice-meta bill-meta"><b>Bill No.</b><span>${esc(r.receiptNo)}</span></div>
-      <section class="invoice-title"><h1>INVOICE</h1></section>
-      <div class="invoice-meta date-meta"><b>Date</b><span>${esc(formatBillDate(r.billDate))}</span></div>
+      <div class="invoice-meta bill-meta">
+        <b>Bill No.</b>
+        <span>${esc(r.receiptNo)}</span>
+      </div>
+
+      <section class="invoice-title">
+        <h1>INVOICE</h1>
+      </section>
+
+      <div class="invoice-meta date-meta">
+        <b>Date</b>
+        <span>${esc(formatBillDate(r.billDate))}</span>
+      </div>
     </div>
-    <div class="customer-details"><div><b>Customer / Car Name</b><span>${esc(r.customerName || " ")}</span></div><div><b>Car Number</b><span>${esc(r.carNumber || " ")}</span></div></div>
-    <table class="invoice-table"><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${r.items.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.description)}</td><td>${x.quantity}</td><td>${money(x.price)}</td><td>${money(x.total)}</td></tr>`).join("")}</tbody></table>
-    <div class="amount-summary"><div><span>Subtotal</span><b>${money(r.subtotal ?? r.items.reduce((a, x) => a + x.total, 0))}</b></div><div><span>Advance</span><b>${r.advance ? "− " + money(r.advance) : "—"}</b></div><div class="balance"><span>GRAND TOTAL / BALANCE</span><b>${money(r.grandTotal)}</b></div></div>
-    <div class="signature-area"><div class="signature-name"><b>Received / Authorized By</b><span>${esc(r.signatureName || "")}</span></div><div class="signature-blank"><b>Signature</b><div></div></div></div>
-    <div class="invoice-footer">Thank you for your business!<br><b>KHAN MOTORS · AUTO REPAIR SERVICE</b></div>`;
+
+    <!-- Customer Details -->
+    <div class="customer-details">
+      <div>
+        <b>Customer / Car Name</b>
+        <span>${esc(r.customerName || " ")}</span>
+      </div>
+      <div>
+        <b>Car Number</b>
+        <span>${esc(r.carNumber || " ")}</span>
+      </div>
+    </div>
+
+    <!-- Invoice Items -->
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${r.items.map((x, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${esc(x.description)}</td>
+            <td>${x.quantity}</td>
+            <td>${money(x.price)}</td>
+            <td>${money(x.total)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+
+    <!-- Bottom Section: Amounts + Signatures + Footer -->
+    <section class="invoice-bottom-block">
+
+      <div class="amount-summary">
+
+        <div>
+          <span>Subtotal</span>
+          <b>${money(subtotal)}</b>
+        </div>
+
+        <div>
+          <span>Advance</span>
+          <b>${r.advance ? "− " + money(r.advance) : "—"}</b>
+        </div>
+
+        <div class="balance">
+          <strong>GRAND TOTAL / BALANCE</strong>
+          <b>${money(r.grandTotal)}</b>
+        </div>
+
+      </div>
+
+      <!-- Both signatures on same level -->
+     
+<div class="signature-area">
+
+  <div class="signature-box">
+    <div class="signature-content">
+      <b>Received / Authorized By:</b>
+      <span>${esc(r.signatureName || "")}</span>
+    </div>
+    <div class="signature-line"></div>
+  </div>
+
+  <div class="signature-box">
+    <div class="signature-content">
+      <b>Signature:</b>
+      <span></span>
+    </div>
+    <div class="signature-line"></div>
+  </div>
+
+</div>
+
+      <!-- Footer -->
+      <div class="invoice-footer">
+        Thank you for your business!<br>
+        <b>KHAN MOTORS · AUTO REPAIR SERVICE</b>
+      </div>
+
+    </section>
+  `;
+
   $("modal").classList.remove("hidden");
 }
+
 function setTab(tab) {
   $("billingTab").classList.toggle("hidden", tab !== "billing");
   $("usersTab").classList.toggle("hidden", tab !== "users");
@@ -490,7 +735,25 @@ function init() {
   $("rows").addEventListener("click", e => { if (e.target.dataset.r !== undefined) { rows.splice(Number(e.target.dataset.r), 1); drawRows() } });
   $("add").onclick = () => addRow(); $("new").onclick = () => { rows = []; $("customerName").value = ""; $("carNumber").value = ""; $("advanceAmount").value = ""; $("signatureName").value = ""; $("billDate").value = localDateValue(); addRow(); addRow() }; $("clear").onclick = () => { rows = []; addRow(); drawRows() };
   $("save").onclick = () => { try { const r = createReceipt(); refresh(); preview(r); toast("Invoice saved on this browser.") } catch (e) { toast(e.message) } };
-  $("history").addEventListener("click", e => { const el = e.target.closest("[data-bill]"); if (el) { const r = state.receipts.find(x => x.receiptNo === el.dataset.bill); if (r) preview(r) } });
+  $("history").addEventListener("click", e => {
+  const deleteButton = e.target.closest("[data-delete-bill]");
+
+  if (deleteButton) {
+    e.stopPropagation();
+    deleteReceipt(deleteButton.dataset.deleteBill);
+    return;
+  }
+
+  const el = e.target.closest("[data-bill]");
+
+  if (el) {
+    const r = state.receipts.find(
+      x => x.receiptNo === el.dataset.bill
+    );
+
+    if (r) preview(r);
+  }
+});
   $("billSearch").addEventListener("input", e => renderHistory(e.target.value));
   $("close").onclick = () => $("modal").classList.add("hidden"); $("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.add("hidden") };
   $("size").onchange = e => $("receipt").className = "paper " + (e.target.value === "80" ? "w80" : e.target.value === "58" ? "w58" : "a4");

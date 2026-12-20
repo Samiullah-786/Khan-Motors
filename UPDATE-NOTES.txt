@@ -1,0 +1,11 @@
+Khan Motors - Delete Bill Update
+
+Changes:
+- Each Recent Bill has its own Delete button with confirmation.
+- Deleting a middle/older bill does not change the bill counter.
+- Deleting the latest bill rolls the counter back by one when safe.
+- NEW: When the final remaining bill is deleted (so no saved bills remain), the counter resets to 1. The next bill will be BILL-00001.
+
+Replace app.js, index.html and style.css in your project with the files in this ZIP.
+Keep your existing firebase-config.js unchanged.
+Bills are stored in this browser's localStorage, as before.

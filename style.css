@@ -1232,3 +1232,587 @@ aside .panel {
     width: 100%
   }
 }
+
+
+/* =====================================
+   KHAN MOTORS - PROFESSIONAL INVOICE
+   ===================================== */
+
+/* Main invoice page */
+.paper.a4 {
+  display: flex;
+  flex-direction: column;
+  min-height: 277mm;
+}
+
+/* Header */
+.invoice-header-container {
+  border-bottom: 2px solid #182638;
+  padding-bottom: 9px;
+}
+
+.invoice-header-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1.45fr 1fr 0.85fr;
+  align-items: center;
+  gap: 9px;
+  min-height: 112px;
+  width: 100%;
+}
+
+/* Contact */
+.contact-box {
+  min-width: 0;
+  padding: 7px;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.contact-box h3 {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.contact-box p {
+  margin-bottom: 5px;
+}
+
+.contact-actions {
+  gap: 3px 5px;
+}
+
+.contact-actions a {
+  font-size: 7px;
+  gap: 2px;
+}
+
+.contact-actions img,
+.email-line img {
+  width: 11px;
+  height: 11px;
+}
+
+/* Six logos on left and five on right */
+.brand-side {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 34px);
+  gap: 5px;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+}
+
+.brand-side img {
+  width: 100%;
+  height: 32px;
+  max-width: 48px;
+  object-fit: contain;
+}
+
+/* Center logo and workshop name */
+.main-logo-wrap {
+  min-width: 0;
+  gap: 4px;
+}
+
+.main-logo-wrap .car-monogram {
+  width: 105px;
+  height: 53px;
+  object-fit: contain;
+}
+
+.main-logo-wrap h2 {
+  font-size: 21px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.main-logo-wrap strong {
+  font-size: 8px;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+}
+
+/* QR */
+.qr-box {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  padding: 5px;
+  font-size: 8px;
+}
+
+.qr-box img {
+  width: 62px;
+  height: 62px;
+}
+
+.qr-box b {
+  font-size: 8px;
+}
+
+/* No separate logo row */
+.brand-row {
+  display: none !important;
+}
+
+/* Invoice heading */
+.invoice-heading-row {
+  margin: 12px 0 10px;
+}
+
+.invoice-title h1 {
+  font-size: 25px;
+}
+
+/* Table */
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.invoice-table th,
+.invoice-table td {
+  font-size: 9px;
+  padding: 6px 6px;
+}
+
+.invoice-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Keep amounts, signatures and footer together */
+.invoice-bottom-block {
+  margin-top: auto;
+  padding-top: 12px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Amounts */
+.amount-summary {
+  width: 100%;
+  margin: 0 0 12px auto;
+}
+
+.amount-summary>div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px;
+  font-size: 10px;
+}
+
+.amount-summary .balance {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border-top: 2px solid #172b40;
+  border-bottom: 2px solid #172b40;
+  padding: 8px;
+  font-size: 12px;
+  gap: 10px;
+}
+
+.amount-summary .balance strong,
+.amount-summary .balance b {
+  white-space: nowrap;
+}
+
+.amount-summary .balance b {
+  font-size: 13px;
+}
+
+/* Signatures: side by side */
+.signature-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 16px;
+  align-items: end;
+}
+
+.signature-name,
+.signature-blank {
+  min-width: 0;
+  font-size: 9px;
+}
+
+.signature-name span {
+  display: block;
+  min-height: 26px;
+}
+
+.signature-blank>div {
+  height: 34px;
+}
+
+/* Footer */
+.invoice-footer {
+  margin-top: 13px;
+  padding-top: 7px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.5;
+  border-top: 1px solid #dce2e9;
+}
+
+/* Print settings */
+@media print {
+
+  .paper.a4 {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 277mm !important;
+    width: 100% !important;
+  }
+
+  .invoice-header-container,
+  .invoice-header-row {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-header-row {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr 1.45fr 1fr 0.85fr !important;
+    gap: 7px !important;
+    min-height: 112px !important;
+  }
+
+  .brand-side {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, 34px) !important;
+  }
+
+  .brand-side img {
+    height: 32px !important;
+    max-width: 48px !important;
+  }
+
+  .brand-row {
+    display: none !important;
+  }
+
+  .invoice-bottom-block {
+    margin-top: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .amount-summary .balance {
+    grid-template-columns: 1fr auto !important;
+  }
+
+  .signature-area {
+    grid-template-columns: 1fr 1fr !important;
+    align-items: end !important;
+  }
+
+  .invoice-footer {
+    margin-top: 13px !important;
+  }
+
+  .invoice-table thead {
+    display: table-header-group;
+  }
+
+  .invoice-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+
+/* Professional horizontal signature layout */
+
+.signature-area {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 28px !important;
+  margin-top: 18px !important;
+  align-items: end !important;
+}
+
+.signature-box {
+  min-width: 0;
+}
+
+.signature-content {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  white-space: nowrap;
+  min-height: 24px;
+  font-size: 11px !important;
+}
+
+.signature-content b {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.signature-content span {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.signature-line {
+  width: 100%;
+  border-bottom: 1px solid #26384b;
+  margin-top: 5px;
+  height: 8px;
+}
+
+@media print {
+  .signature-area {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 28px !important;
+    align-items: end !important;
+  }
+
+  .signature-content {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Signature text directly above the bottom line */
+.signature-area {
+  margin-top: 14px !important;
+  align-items: end !important;
+}
+
+.signature-content {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-items: baseline !important;
+  line-height: 1.2 !important;
+}
+
+.signature-content b,
+.signature-content span {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.signature-line {
+  margin-top: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  border-bottom: 1px solid #26384b !important;
+}
+
+/* Remove borders around Contact Information and QR Scanner */
+.contact-box,
+.qr-box {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep the same layout in printed invoice */
+@media print {
+  .signature-content {
+    line-height: 1.2 !important;
+  }
+
+  .signature-line {
+    margin-top: 0 !important;
+    height: 0 !important;
+  }
+
+  .contact-box,
+  .qr-box {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* =========================================
+   FIX: KEEP ALL 11 CAR LOGOS IN HEADER
+   SCREEN + PRINT
+   ========================================= */
+
+/* Five columns in exact required order */
+.invoice-header-row {
+  display: grid !important;
+  grid-template-columns: 1.25fr 1fr 1.45fr 1fr 0.85fr !important;
+  grid-template-rows: 1fr !important;
+  align-items: center !important;
+  gap: 7px !important;
+  width: 100% !important;
+}
+
+/* Contact - first column */
+.invoice-header-row > .contact-box {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+
+/* Left six logos - second column */
+.invoice-header-row > .brand-left {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+}
+
+/* Khan Motors - center column */
+.invoice-header-row > .main-logo-wrap {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+}
+
+/* Right five logos - fourth column */
+.invoice-header-row > .brand-right {
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+}
+
+/* QR Scanner - last column */
+.invoice-header-row > .qr-box {
+  grid-column: 5 !important;
+  grid-row: 1 !important;
+}
+
+/* Both logo groups */
+.brand-side {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, 34px) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.brand-side img {
+  width: 100% !important;
+  height: 32px !important;
+  max-width: 48px !important;
+  object-fit: contain !important;
+}
+
+/* PRINT: force exactly the same header arrangement */
+@media print {
+
+  .invoice-header-container {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-header-row {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr 1.45fr 1fr 0.85fr !important;
+    grid-template-rows: 1fr !important;
+    grid-auto-flow: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-height: 112px !important;
+    width: 100% !important;
+  }
+
+  .invoice-header-row > .contact-box {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .invoice-header-row > .brand-left {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  .invoice-header-row > .main-logo-wrap {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+  }
+
+  .invoice-header-row > .brand-right {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+  }
+
+  .invoice-header-row > .qr-box {
+    grid-column: 5 !important;
+    grid-row: 1 !important;
+  }
+
+  .brand-side {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, 34px) !important;
+    width: 100% !important;
+  }
+
+  .brand-side img {
+    height: 32px !important;
+    max-width: 48px !important;
+  }
+
+  .brand-row {
+    display: none !important;
+  }
+}
+
+/* Beautiful Watermelon Red Delete Button */
+.history-delete {
+  background: linear-gradient(135deg, #ff4d5a, #e60023);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 8px 17px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(230, 0, 35, 0.25);
+  transition: all 0.25s ease;
+}
+
+.history-delete:hover {
+  background: linear-gradient(135deg, #e60023, #bd001c);
+  box-shadow: 0 5px 14px rgba(230, 0, 35, 0.4);
+  transform: translateY(-2px);
+}
+
+.history-delete:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 5px rgba(230, 0, 35, 0.25);
+}
+/* Keep Bill Number, Amount and Delete in one line */
+.historyItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.historyItem > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.history-delete {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
