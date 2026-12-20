@@ -485,7 +485,8 @@ function preview(r) {
     ["Mazda", "mazda.png"],
     ["Mercedes", "Mercedes.png"],
     ["Suzuki", "Suzuki.png"],
-    ["Toyota", "Toyota.png"]
+    ["Toyota", "Toyota.png"],
+    ["BYD", "byd.png"]
   ];
 
   const brandHTML = brands => brands.map(([name, file]) =>
