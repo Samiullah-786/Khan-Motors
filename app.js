@@ -311,7 +311,6 @@ function preview(r) {
         </div></div>
         <div class="main-logo-wrap"><img class="car-monogram" src="icons/khan-car-monogram.png" alt="Khan Motors car monogram"><h2>KHAN MOTORS</h2><strong>AUTO REPAIRING WORKSHOP</strong></div>
         <div class="brand-side brand-right"><div class="brand-icon-grid">
-          <img src="icons/Lexus.png" alt="Lexus" title="Lexus">
           <img src="icons/Lexux.png" alt="Lexus" title="Lexus">
           <img src="icons/mazda.png" alt="Mazda" title="Mazda">
           <img src="icons/Mercedes.png" alt="Mercedes" title="Mercedes">
