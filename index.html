@@ -23,17 +23,27 @@
     </form>
   </div>
   <div id="appView" class="hidden">
-    <header><img class="header-logo" src="khan-motor-logo.png" alt="Khan Motor Auto Repair">
-      <div>
-        <h1>Khan Motors</h1><small>Auto Repair · Billing System</small>
+    <header class="app-header">
+      <div class="header-brand">
+        <img class="header-logo" src="khan-motor-logo.png" alt="Khan Motor Auto Repair">
+        <div class="header-title">
+          <h1>Khan Motors</h1><small>Auto Repair · Billing System</small>
+        </div>
       </div>
-      <div class="header-right"><span id="whoami" class="user-chip"></span><button id="logoutBtn" class="light">Log
-          out</button></div>
+      <nav id="adminNav" class="tabs hidden" aria-label="Main navigation">
+        <button class="tab active" data-tab="billing">Billing</button>
+        <button class="tab" data-tab="users">User management</button>
+        <button class="tab" data-tab="descriptions">Add Description</button>
+      </nav>
+      <div class="header-right"><span id="whoami" class="user-chip"></span><button id="logoutBtn" class="light">Log out</button></div>
     </header>
-    <nav id="adminNav" class="tabs hidden"><button class="tab active" data-tab="billing">Billing</button><button
-        class="tab" data-tab="users">User management</button><button class="tab" data-tab="descriptions">Add
-        Description</button></nav>
     <main id="billingTab">
+      <section class="dashboard-stats" aria-label="Business overview">
+        <article class="stat-card stat-descriptions"><span class="stat-icon">▤</span><div><small>Total Descriptions</small><strong id="statDescriptions">0</strong><span class="stat-note">Available invoice items</span></div></article>
+        <article class="stat-card stat-bills"><span class="stat-icon">▧</span><div><small>Total Bills</small><strong id="statBills">0</strong><span class="stat-note">Saved invoices</span></div></article>
+        <article class="stat-card stat-month"><span class="stat-icon">▦</span><div><small>This Month Sales</small><strong id="statMonthSales">Rs. 0.00</strong><span class="stat-note" id="statMonthBills">0 invoices this month</span></div></article>
+        <article class="stat-card stat-year"><span class="stat-icon">▥</span><div><small>This Year Sales</small><strong id="statYearSales">Rs. 0.00</strong><span class="stat-note" id="statYearBills">0 invoices this year</span></div></article>
+      </section>
       <section class="content">
         <div class="heading">
           <div><small>SALES MANAGEMENT</small>
@@ -72,9 +82,10 @@
           </div>
           <button class="add" id="add">＋ Add another item</button>
           <div class="billing-extra-grid"><label>Advance Amount (Rs.)<input id="advanceAmount" class="field"
-                type="number" min="0" step="0.01" placeholder="0.00"></label><label>Signature Name (optional)<input
+                type="number" min="0" step="0.01" placeholder="0.00"></label><label>Receiver Name (optional)<input
                 id="signatureName" class="field" maxlength="80" placeholder="Name for printed signature"></label></div>
           <div class="grand"><span>Items Subtotal</span><b id="grand">Rs. 0.00</b></div>
+          <div class="billing-live-balance"><div><span>Advance</span><b id="billingAdvance">Rs. 0.00</b></div><div><span>Due Amount</span><b id="billingDue">Rs. 0.00</b></div></div>
         </section>
         <div class="actions"><button class="light" id="clear">Clear Items</button><button class="primary" id="save">Save
             &amp; Preview →</button></div>
@@ -137,6 +148,7 @@
           <h3>Available descriptions</h3>
           <p>These items appear in the Description dropdown while creating an invoice.</p>
           <div id="descriptionList"></div>
+          <div id="descriptionPagination" class="description-pagination" aria-label="Description pages"></div>
         </section>
       </section>
     </main>

@@ -1924,3 +1924,532 @@ body:has(#authView.auth-wrap) {
     transition: none;
   }
 }
+
+/* Billing/app pages: restore vertical page scrolling after login.
+   Login screen keeps its existing fixed-height layout. */
+body:has(#appView:not(.hidden)) {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Khan Motors dashboard summary cards - added without changing existing app styles */
+#billingTab {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: auto 1fr;
+}
+.dashboard-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 2px;
+}
+.stat-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 17px;
+  border: 1px solid #e3eaf3;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #f9fbff 100%);
+  box-shadow: 0 7px 22px rgba(26, 48, 79, .045);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(26, 48, 79, .085);
+}
+.stat-icon {
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf1ff;
+  color: #2865df;
+  font-size: 23px;
+  font-weight: 700;
+}
+.stat-card > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.stat-card small { color: #718096; font-size: 11px; font-weight: 700; letter-spacing: .35px; }
+.stat-card strong { color: #172b40; font-size: clamp(18px, 1.7vw, 25px); line-height: 1.2; overflow-wrap: anywhere; }
+.stat-note { color: #8a97a8; font-size: 10px; }
+.stat-bills .stat-icon { background: #e9f8f1; color: #16845b; }
+.stat-month .stat-icon { background: #fff4e5; color: #c27a18; }
+.stat-year .stat-icon { background: #f1edff; color: #7652c8; }
+@media (max-width: 1050px) {
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  #billingTab { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stat-card { padding: 13px 11px; gap: 9px; border-radius: 12px; }
+  .stat-icon { flex-basis: 34px; width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
+  .stat-card strong { font-size: 16px; }
+  .stat-card small { font-size: 10px; }
+  .stat-note { font-size: 9px; }
+}
+
+
+/* Available descriptions pagination */
+.description-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f5;
+}
+.pagination-summary,
+.pagination-page {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pagination-btn {
+  border: 1px solid #d8e1ee;
+  border-radius: 8px;
+  padding: 8px 13px;
+  background: #fff;
+  color: #24466d;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, opacity .18s ease;
+}
+.pagination-btn:hover:not(:disabled) {
+  background: #eef5ff;
+  border-color: #8db5ed;
+}
+.pagination-btn:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+@media (max-width: 520px) {
+  .description-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Focused invoice print update: five fixed-order header containers + footer signatures. */
+.invoice-header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .78fr) minmax(0, 1.25fr) minmax(0, .78fr) minmax(0, .82fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  width: 100%;
+}
+
+.invoice-header-row > .contact-box,
+.invoice-header-row > .brand-side,
+.invoice-header-row > .main-logo-wrap,
+.invoice-header-row > .qr-box {
+  min-width: 0;
+  width: 100%;
+  justify-self: stretch;
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.brand-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.brand-side .brand-icon-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
+  padding: 2px 0;
+}
+
+.brand-side .brand-icon-grid img {
+  width: 100%;
+  height: 31px;
+  max-width: 54px;
+  object-fit: contain;
+  padding: 1px;
+}
+
+.invoice-header-row .contact-box {
+  padding: 7px;
+  font-size: 8px;
+  overflow-wrap: anywhere;
+}
+
+.invoice-header-row .contact-box h3 {
+  font-size: 9px;
+}
+
+.invoice-header-row .contact-actions {
+  gap: 2px;
+}
+
+.invoice-header-row .contact-actions a {
+  font-size: 7px;
+  white-space: normal;
+}
+
+.invoice-header-row .contact-actions img,
+.invoice-header-row .email-line img {
+  width: 10px;
+  height: 10px;
+}
+
+.invoice-header-row .main-logo-wrap .car-monogram {
+  width: 82px;
+  height: 54px;
+}
+
+.invoice-header-row .main-logo-wrap h2 {
+  font-size: clamp(12px, 2vw, 22px);
+  letter-spacing: .7px;
+}
+
+.invoice-header-row .main-logo-wrap strong {
+  font-size: 7px;
+  letter-spacing: .5px;
+}
+
+.invoice-header-row .qr-box {
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 2px;
+  font-size: 7px;
+}
+
+.invoice-header-row .qr-box img {
+  width: 58px;
+  height: 58px;
+}
+
+.paper.a4 {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 277mm;
+}
+
+.invoice-bottom {
+  margin-top: auto;
+  padding-top: 12mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.invoice-bottom .signature-area {
+  margin-top: 0;
+}
+
+.invoice-bottom .invoice-footer {
+  margin-top: 12px;
+}
+
+.description-copy {
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .invoice-header-row {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .78fr) minmax(0, 1.25fr) minmax(0, .78fr) minmax(0, .82fr);
+    gap: 5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .invoice-header-row {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .78fr) minmax(0, 1.25fr) minmax(0, .78fr) minmax(0, .82fr);
+    gap: 3px;
+  }
+
+  .invoice-header-row .contact-box {
+    padding: 3px;
+    font-size: 5.5px;
+  }
+
+  .invoice-header-row .contact-box h3 {
+    font-size: 6px;
+    margin-bottom: 3px;
+  }
+
+  .invoice-header-row .contact-box p {
+    margin-bottom: 3px;
+  }
+
+  .invoice-header-row .contact-actions a {
+    font-size: 5px;
+    gap: 1px;
+  }
+
+  .invoice-header-row .contact-actions img,
+  .invoice-header-row .email-line img {
+    width: 7px;
+    height: 7px;
+  }
+
+  .brand-side .brand-icon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .brand-side .brand-icon-grid img {
+    height: 21px;
+  }
+
+  .invoice-header-row .main-logo-wrap .car-monogram {
+    width: 50px;
+    height: 34px;
+  }
+
+  .invoice-header-row .main-logo-wrap h2 {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .invoice-header-row .main-logo-wrap strong {
+    font-size: 5px;
+    letter-spacing: 0;
+  }
+
+  .invoice-header-row .qr-box {
+    padding: 2px 1px;
+    font-size: 5px;
+  }
+
+  .invoice-header-row .qr-box img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .invoice-header-row .qr-box small {
+    font-size: 5px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  .paper.a4 {
+    min-height: 297mm !important;
+    box-sizing: border-box !important;
+    padding: 7mm 8mm 8mm !important;
+    margin: 0 auto !important;
+  }
+
+  .invoice-header-container {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .invoice-header-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .78fr) minmax(0, 1.25fr) minmax(0, .78fr) minmax(0, .82fr) !important;
+    gap: 5px !important;
+    align-items: center !important;
+  }
+
+  .invoice-header-row > .contact-box,
+  .invoice-header-row > .brand-side,
+  .invoice-header-row > .main-logo-wrap,
+  .invoice-header-row > .qr-box {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .brand-side .brand-icon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+
+  .brand-side .brand-icon-grid img {
+    height: 29px !important;
+    max-width: 50px !important;
+  }
+
+  .invoice-bottom {
+    margin-top: auto !important;
+    padding-top: 12mm !important;
+  }
+
+  .invoice-bottom .signature-area {
+    margin-top: 0 !important;
+  }
+}
+
+/* Khan Motors layout refinement: centered app body and navigation inside header. */
+.app-header {
+  width: min(1380px, calc(100% - 40px));
+  margin: 20px auto 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(180px, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.header-brand {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-title { min-width: 0; }
+
+.app-header .tabs {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.app-header .header-right {
+  margin-left: 0;
+  justify-self: end;
+}
+
+/* Keep page content as a centered block, without centering its text. */
+#billingTab,
+#usersTab,
+#descriptionsTab {
+  width: min(1380px, calc(100% - 40px));
+  margin: 26px auto;
+  padding: 0;
+}
+
+#usersTab,
+#descriptionsTab {
+  display: block;
+  max-width: 1120px;
+}
+
+#usersTab > .content,
+#descriptionsTab > .content {
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Login form itself stays centered in the viewport (not its text layout). */
+#authView.auth-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#authView .auth-card {
+  margin: auto;
+}
+
+@media (max-width: 900px) {
+  .app-header {
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+  }
+  .app-header .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    width: 100%;
+  }
+  .app-header .header-right {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #billingTab,
+  #usersTab,
+  #descriptionsTab {
+    width: min(100% - 28px, 1380px);
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    width: calc(100% - 20px);
+    margin: 10px auto 0;
+    padding: 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .header-brand { gap: 8px; }
+  .app-header .header-logo { width: 42px; height: 42px; }
+  .app-header .header-title h1 { font-size: 16px; }
+  .app-header .header-title small { font-size: 9px; }
+  .app-header .header-right { gap: 5px; }
+  .app-header .user-chip { max-width: 105px; font-size: 10px; }
+  .app-header .tabs { gap: 4px; }
+  .app-header .tab { padding: 8px 10px; font-size: 11px; }
+  #billingTab,
+  #usersTab,
+  #descriptionsTab {
+    width: calc(100% - 20px);
+    margin: 18px auto;
+  }
+}
+
+
+/* Requested update: live due amount and invoice footer receiver/signature alignment. */
+.billing-live-balance {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-top: 1px solid #e2e6eb;
+  background: #f8fafc;
+}
+.billing-live-balance > div { display: flex; gap: 10px; align-items: center; }
+.billing-live-balance span { color: #64748b; font-size: 13px; }
+.billing-live-balance b { color: #172b40; font-size: 14px; }
+.invoice-bottom .amount-summary { margin: 0 0 18px auto; }
+.invoice-bottom .signature-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: end;
+}
+.invoice-bottom .signature-name,
+.invoice-bottom .signature-blank {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr);
+  align-items: end;
+  gap: 8px;
+}
+.invoice-bottom .signature-name b,
+.invoice-bottom .signature-blank b { white-space: nowrap; }
+.invoice-bottom .signature-name span,
+.invoice-bottom .signature-blank > div {
+  min-height: 24px;
+  height: 24px;
+  padding: 2px 4px;
+  border-bottom: 1px solid #6f7b89;
+}
+.invoice-bottom .signature-blank > div { height: 24px; }
+@media (max-width: 600px) {
+  .billing-live-balance { gap: 12px; flex-wrap: wrap; }
+  .invoice-bottom .signature-area { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .invoice-bottom .signature-name, .invoice-bottom .signature-blank { grid-template-columns: 1fr; gap: 3px; }
+}

@@ -3,6 +3,8 @@ const money = n => "Rs. " + Number(n || 0).toLocaleString("en-PK", { minimumFrac
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let auth, db, currentUser = null, profile = null, rows = [], state = { descriptions: [], receipts: [] }, activeReceipt = null;
 let sharedDescriptions = [];
+const DESCRIPTIONS_PER_PAGE = 30;
+let descriptionPage = 1;
 const STORE_KEY = "khanMotorsStore_v1";
 const HIDDEN_DEFAULTS_KEY = "khanMotorsHiddenDefaultDescriptions_v1";
 const DEFAULT_OVERRIDES_KEY = "khanMotorsDefaultDescriptionOverrides_v1";
@@ -40,22 +42,81 @@ function loadLocal() {
 }
 function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify(state)) }
 function addRow(x = {}) { rows.push({ description: x.description || "", quantity: x.quantity ?? "", price: x.price ?? "" }); drawRows() }
+function updateBillingTotals() {
+  const subtotal = rows.reduce((a, x) => a + Number(x.quantity || 0) * Number(x.price || 0), 0);
+  const advance = Math.max(0, Number($("advanceAmount").value || 0));
+  const due = Math.max(0, subtotal - advance);
+  $("grand").textContent = money(subtotal);
+  if ($("billingAdvance")) $("billingAdvance").textContent = money(advance);
+  if ($("billingDue")) $("billingDue").textContent = money(due);
+}
 function drawRows() {
   $("rows").innerHTML = rows.map((x, i) => `<tr><td>${i + 1}</td><td><input class="field" list="descriptions" data-i="${i}" data-f="description" placeholder="Part description" value="${esc(x.description)}"></td><td><input class="field num" type="number" min=".01" step="any" data-i="${i}" data-f="quantity" value="${esc(x.quantity)}" placeholder="0"></td><td><input class="field num" type="number" min="0" step=".01" data-i="${i}" data-f="price" value="${esc(x.price)}" placeholder="0.00"></td><td class="lineTotal">${money(Number(x.quantity || 0) * Number(x.price || 0))}</td><td><button class="remove" data-r="${i}" aria-label="Remove item">×</button></td></tr>`).join("");
-  $("count").textContent = rows.length + " items"; $("grand").textContent = money(rows.reduce((a, x) => a + Number(x.quantity || 0) * Number(x.price || 0), 0));
+  $("count").textContent = rows.length + " items";
+  updateBillingTotals();
 }
-function refresh() {
+function updateDashboardStats() {
+  const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+  const descriptions = [...new Set([...(state.descriptions || []), ...sharedDescriptions.map(x => x.text)])];
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  let monthSales = 0, yearSales = 0, monthBills = 0, yearBills = 0;
+
+  receipts.forEach(receipt => {
+    const rawDate = receipt.billDate || receipt.createdAt;
+    const date = rawDate instanceof Date ? rawDate : new Date(rawDate);
+    if (Number.isNaN(date.getTime())) return;
+    const amount = Number(receipt.subtotal ?? receipt.grandTotal ?? 0) || 0;
+    if (date.getFullYear() === currentYear) {
+      yearSales += amount;
+      yearBills++;
+      if (date.getMonth() === currentMonth) { monthSales += amount; monthBills++; }
+    }
+  });
+
+  if ($("statDescriptions")) $("statDescriptions").textContent = descriptions.length.toLocaleString("en-PK");
+  if ($("statBills")) $("statBills").textContent = receipts.length.toLocaleString("en-PK");
+  if ($("statMonthSales")) $("statMonthSales").textContent = money(monthSales);
+  if ($("statYearSales")) $("statYearSales").textContent = money(yearSales);
+  if ($("statMonthBills")) $("statMonthBills").textContent = `${monthBills} invoice${monthBills === 1 ? "" : "s"} this month`;
+  if ($("statYearBills")) $("statYearBills").textContent = `${yearBills} invoice${yearBills === 1 ? "" : "s"} this year`;
+}
+
+function renderDescriptions() {
   const sorted = [...new Set(state.descriptions)].sort((a, b) => a.localeCompare(b));
+  const totalPages = Math.max(1, Math.ceil(sorted.length / DESCRIPTIONS_PER_PAGE));
+  descriptionPage = Math.min(Math.max(1, descriptionPage), totalPages);
   $("descriptions").innerHTML = sorted.map(x => `<option value="${esc(x)}">`).join("");
-  if ($("descriptionList")) $("descriptionList").innerHTML = sorted.length
-    ? sorted.map((d) => {
-      const shared = sharedDescriptions.find(item => item.text.toLowerCase() === d.toLowerCase());
-      const controls = shared
-        ? `<button type="button" class="description-edit" data-edit-description="${esc(shared.id)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-description="${esc(shared.id)}">Delete</button>`
-        : `<button type="button" class="description-edit" data-edit-local-description="${esc(d)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-local-description="${esc(d)}">Delete</button>`;
-      return `<div class="staff-row description-row"><div class="description-copy"><b>${esc(d)}</b><small>Available in invoice description dropdown</small></div><div class="description-actions">${controls}</div></div>`;
-    }).join("")
-    : "No descriptions added yet.";
+  if (!$("descriptionList")) return;
+  if (!sorted.length) {
+    $("descriptionList").innerHTML = "No descriptions added yet.";
+    $("descriptionPagination").innerHTML = "";
+    return;
+  }
+  const startIndex = (descriptionPage - 1) * DESCRIPTIONS_PER_PAGE;
+  const visibleDescriptions = sorted.slice(startIndex, startIndex + DESCRIPTIONS_PER_PAGE);
+  $("descriptionList").innerHTML = visibleDescriptions.map((d) => {
+    const shared = sharedDescriptions.find(item => item.text.toLowerCase() === d.toLowerCase());
+    const controls = shared
+      ? `<button type="button" class="description-edit" data-edit-description="${esc(shared.id)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-description="${esc(shared.id)}">Delete</button>`
+      : `<button type="button" class="description-edit" data-edit-local-description="${esc(d)}">Edit</button><button type="button" class="history-delete description-delete" data-delete-local-description="${esc(d)}">Delete</button>`;
+    return `<div class="staff-row description-row"><div class="description-copy"><b>${esc(d)}</b><small>Available in invoice description dropdown</small></div><div class="description-actions">${controls}</div></div>`;
+  }).join("");
+  const firstItem = startIndex + 1;
+  const lastItem = Math.min(startIndex + DESCRIPTIONS_PER_PAGE, sorted.length);
+  $("descriptionPagination").innerHTML = `
+    <span class="pagination-summary">Showing ${firstItem}–${lastItem} of ${sorted.length}</span>
+    <div class="pagination-controls">
+      <button type="button" class="pagination-btn" data-description-page="prev" ${descriptionPage === 1 ? "disabled" : ""}>Previous</button>
+      <span class="pagination-page">Page ${descriptionPage} of ${totalPages}</span>
+      <button type="button" class="pagination-btn" data-description-page="next" ${descriptionPage === totalPages ? "disabled" : ""}>Next</button>
+    </div>`;
+}
+
+function refresh() {
+  updateDashboardStats();
+  renderDescriptions();
   renderHistory($("billSearch").value || "");
 }
 async function loadSharedDescriptions() {
@@ -236,28 +297,28 @@ function preview(r) {
     <section class="invoice-header-container">
       <div class="invoice-header-row">
         <section class="contact-box"><h3>Contact Information</h3>
-          <p>
-          <b>Naeemullah Khan</b><br><span class="contact-actions"><a href="tel:+923464660040" aria-label="Call Naeem"><img src="icons/phone-call.png" alt="">0346-4660040</a><a href="https://wa.me/923464660040" target="_blank" rel="noopener" aria-label="WhatsApp Naeem"><img src="icons/whatsapp.png" alt="">WhatsApp</a></span></p>
+          <p><b>Naeemullah Khan</b><br><span class="contact-actions"><a href="tel:+923464660040" aria-label="Call Naeem"><img src="icons/phone-call.png" alt="">0346-4660040</a><a href="https://wa.me/923464660040" target="_blank" rel="noopener" aria-label="WhatsApp Naeem"><img src="icons/whatsapp.png" alt="">WhatsApp</a></span></p>
           <p><b>Bilal Khan</b><br><span class="contact-actions"><a href="tel:+923441009809" aria-label="Call Bilal"><img src="icons/phone-call.png" alt="">0344-1009809</a><a href="https://wa.me/923441009809" target="_blank" rel="noopener" aria-label="WhatsApp Bilal"><img src="icons/whatsapp.png" alt="">WhatsApp</a></span></p>
           <p class="email-line"><a href="mailto:bialkhan18.zkk@gmail.com"><img src="icons/email.png" alt="">bialkhan18.zkk@gmail.com</a></p>
         </section>
-        <div class="main-logo-wrap"><img class="car-monogram" src="icons/khan-car-monogram.png" alt="Khan Motors car monogram"><h2>KHAN MOTORS</h2><strong>AUTO REPAIRING WORKSHOP</strong></div>
-        <section class="qr-box"><img src="location-qr.png" alt="Scan for Khan Motors location"><b>Scan for Location</b><small>Khan Motors</small></section>
-      </div>
-      <div class="brand-row">
-        <div class="brand-icon-grid">
+        <div class="brand-side brand-left"><div class="brand-icon-grid">
           <img src="icons/BMW.png" alt="BMW" title="BMW">
           <img src="icons/Changan.png" alt="Changan" title="Changan">
           <img src="icons/Forland.png" alt="Forland" title="Forland">
           <img src="icons/honda.png" alt="Honda" title="Honda">
           <img src="icons/Hyundai.png" alt="Hyundai" title="Hyundai">
           <img src="icons/kia.png" alt="Kia" title="Kia">
+        </div></div>
+        <div class="main-logo-wrap"><img class="car-monogram" src="icons/khan-car-monogram.png" alt="Khan Motors car monogram"><h2>KHAN MOTORS</h2><strong>AUTO REPAIRING WORKSHOP</strong></div>
+        <div class="brand-side brand-right"><div class="brand-icon-grid">
           <img src="icons/lexus.png" alt="Lexus" title="Lexus">
           <img src="icons/mazda.png" alt="Mazda" title="Mazda">
           <img src="icons/Mercedes.png" alt="Mercedes" title="Mercedes">
           <img src="icons/Suzuki.png" alt="Suzuki" title="Suzuki">
           <img src="icons/Toyota.png" alt="Toyota" title="Toyota">
-        </div>
+          <img src="icons/byd.png" alt="BYD" title="BYD">
+        </div></div>
+        <section class="qr-box"><img src="location-qr.png" alt="Scan for Khan Motors location"><b>Scan for Location</b><small>Khan Motors</small></section>
       </div>
     </section>
     <div class="invoice-heading-row">
@@ -267,9 +328,8 @@ function preview(r) {
     </div>
     <div class="customer-details"><div><b>Customer / Car Name</b><span>${esc(r.customerName || " ")}</span></div><div><b>Car Number</b><span>${esc(r.carNumber || " ")}</span></div></div>
     <table class="invoice-table"><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${r.items.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.description)}</td><td>${x.quantity}</td><td>${money(x.price)}</td><td>${money(x.total)}</td></tr>`).join("")}</tbody></table>
-    <div class="amount-summary"><div><span>Subtotal</span><b>${money(r.subtotal ?? r.items.reduce((a, x) => a + x.total, 0))}</b></div><div><span>Advance</span><b>${r.advance ? "− " + money(r.advance) : "—"}</b></div><div class="balance"><span>GRAND TOTAL / BALANCE</span><b>${money(r.grandTotal)}</b></div></div>
-    <div class="signature-area"><div class="signature-name"><b>Received / Authorized By</b><span>${esc(r.signatureName || "")}</span></div><div class="signature-blank"><b>Signature</b><div></div></div></div>
-    <div class="invoice-footer">Thank you for your business!<br><b>KHAN MOTORS · AUTO REPAIR SERVICE</b></div>`;
+    <div class="invoice-bottom"><div class="amount-summary"><div><span>Subtotal</span><b>${money(r.subtotal ?? r.items.reduce((a, x) => a + x.total, 0))}</b></div><div><span>Advance</span><b>${r.advance ? "− " + money(r.advance) : "—"}</b></div><div class="balance"><span>DUE AMOUNT</span><b>${money(r.grandTotal ?? Math.max(0, (r.subtotal || 0) - (r.advance || 0)))}</b></div></div><div class="signature-area"><div class="signature-name"><b>Receiver Name</b><span>${esc(r.signatureName || "")}</span></div><div class="signature-blank"><b>Signature</b><div></div></div></div>
+    <div class="invoice-footer">Thank you for your business!<br><b>KHAN MOTORS · AUTO REPAIR SERVICE</b></div></div>`;
   $("modal").classList.remove("hidden");
 }
 function setTab(tab) {
@@ -329,7 +389,8 @@ function init() {
   $("billDate").value = localDateValue();
   auth.onAuthStateChanged(handleAuth);
   $("logoutBtn").onclick = () => auth.signOut();
-  $("rows").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const i = Number(e.target.dataset.i); rows[i][f] = e.target.value; const tr = e.target.closest("tr"); tr.querySelector(".lineTotal").textContent = money(Number(rows[i].quantity || 0) * Number(rows[i].price || 0)); $("grand").textContent = money(rows.reduce((a, x) => a + Number(x.quantity || 0) * Number(x.price || 0), 0)) });
+  $("rows").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const i = Number(e.target.dataset.i); rows[i][f] = e.target.value; const tr = e.target.closest("tr"); tr.querySelector(".lineTotal").textContent = money(Number(rows[i].quantity || 0) * Number(rows[i].price || 0)); updateBillingTotals() });
+  $("advanceAmount").addEventListener("input", updateBillingTotals);
   $("rows").addEventListener("click", e => { if (e.target.dataset.r !== undefined) { rows.splice(Number(e.target.dataset.r), 1); drawRows() } });
   $("add").onclick = () => addRow(); $("new").onclick = () => { rows = []; $("customerName").value = ""; $("carNumber").value = ""; $("advanceAmount").value = ""; $("signatureName").value = ""; $("billDate").value = localDateValue(); addRow(); addRow() }; $("clear").onclick = () => { rows = []; addRow(); drawRows() };
   $("save").onclick = () => { try { const r = createReceipt(); refresh(); preview(r); toast("Invoice saved on this browser.") } catch (e) { toast(e.message) } };
@@ -353,6 +414,14 @@ function init() {
     else if (editButton?.dataset.editLocalDescription) editLocalDescription(editButton.dataset.editLocalDescription);
     if (deleteButton?.dataset.deleteDescription) deleteDescription(deleteButton.dataset.deleteDescription);
     else if (deleteButton?.dataset.deleteLocalDescription) deleteLocalDescription(deleteButton.dataset.deleteLocalDescription);
+  });
+  $("descriptionPagination").addEventListener("click", e => {
+    const button = e.target.closest("[data-description-page]");
+    if (!button || button.disabled) return;
+    const totalPages = Math.max(1, Math.ceil(new Set(state.descriptions).size / DESCRIPTIONS_PER_PAGE));
+    if (button.dataset.descriptionPage === "prev") descriptionPage = Math.max(1, descriptionPage - 1);
+    if (button.dataset.descriptionPage === "next") descriptionPage = Math.min(totalPages, descriptionPage + 1);
+    renderDescriptions();
   });
   $("userList").addEventListener("click", e => { const b = e.target.closest("[data-toggle-user]"); if (b) toggleUser(b.dataset.toggleUser, b.dataset.active === "true") });
 }
